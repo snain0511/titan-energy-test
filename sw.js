@@ -1,9 +1,17 @@
 /*
- * Service worker: only shows the notifications the display sends (Web Push). It caches nothing, so the
- * page always loads fresh.
+ * Service worker: shows the notifications the display sends (Web Push), and makes the page load fresh.
  */
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (ev) => ev.waitUntil(self.clients.claim()));
+
+// The page's own files always come from the network, never from the browser cache: a Home Screen app
+// would otherwise keep running an old copy for up to 10 minutes after an update.
+self.addEventListener("fetch", (ev) => {
+  const u = new URL(ev.request.url);
+  if (ev.request.method === "GET" && u.origin === self.location.origin) {
+    ev.respondWith(fetch(ev.request, {cache: "no-store"}).catch(() => fetch(ev.request)));
+  }
+});
 
 self.addEventListener("push", (ev) => {
   let d = {};
