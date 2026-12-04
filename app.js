@@ -868,11 +868,36 @@
       pushMsg("Could not turn alerts on: " + (e && e.message ? e.message : e));
     }
   };
-  $("m-demo").onclick = () => {
-    const ok = client && client.up && client.publish("titan/" + curId + "/push/demo", "run", false);
-    $("demo-msg").textContent = ok
-      ? "Sent. Low PF now, high voltage in 20 s, unbalance in 40 s, all cleared after 90 s. Watch the display and this page."
-      : "Not connected to the display yet. Try again in a moment.";
+  // Demo: this page shows three made-up warnings as notifications itself. Needs no display or broker.
+  $("m-demo").onclick = async () => {
+    const msg = (t) => { $("demo-msg").textContent = t; };
+    try {
+      const ios = /iPhone|iPad/.test(navigator.userAgent);
+      if (!("Notification" in window) || !("serviceWorker" in navigator) || (ios && !navigator.standalone)) {
+        msg(ios ? "On iPhone: tap Share, then Add to Home Screen. Open Titan Test from the Home Screen and tap this again."
+                : "This browser cannot show notifications.");
+        return;
+      }
+      if ((await Notification.requestPermission()) !== "granted") {
+        msg("Notifications are blocked. Allow them for Titan Test in Settings > Notifications, then try again.");
+        return;
+      }
+      const reg = await navigator.serviceWorker.ready;
+      const now = Math.floor(Date.now() / 1000);
+      const demo = [
+        ["low_pf", "Demo: Low power factor", "Low power factor 0.78 at 12.4 kVA"],
+        ["v_high", "Demo: Voltage high", "Voltage high: R 258 V"],
+        ["unbalance", "Demo: Load unbalance", "Load unbalance 31 % (R 38, Y 22, B 21 A)"],
+      ];
+      const real = S.alerts;
+      onAlerts({a: demo.map(([k, , x]) => ({k, x: x + " (demo)", s: now}))});
+      setTimeout(() => onAlerts({a: real}), 60000);
+      demo.forEach(([tag, title, body], i) =>
+        setTimeout(() => reg.showNotification(title, {body, tag, icon: "icon-192.png", badge: "icon-192.png"}), i * 3000));
+      msg("Sending 3 demo notifications, 3 s apart. Keep the app open until the third one arrives.");
+    } catch (e) {
+      msg("Could not show notifications: " + (e && e.message ? e.message : e));
+    }
   };
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("sw.js").then(refreshPush, () => {});
