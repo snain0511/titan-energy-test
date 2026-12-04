@@ -812,6 +812,7 @@
   }
 
   // ---------- phone notifications ----------
+  const TEST_VAPID = "BAGWccfW0AKEpbvVEeqdW9VAuG-FngweK1aDfkqiSYTwycj6vwmt1M9Dm0YVKbJ18meWqb6c57HziE0lz-g73F4";  // set only in the test copy: a laptop key that stands in for the display
   const pushMsg = (t) => { $("push-msg").textContent = t; };
   const b64bytes = (s) => {
     const b = atob((s + "===".slice((s.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
@@ -849,7 +850,8 @@
         pushMsg("Phone alerts are off on this device.");
         return refreshPush();
       }
-      if (!S.vapid) {
+      const key = TEST_VAPID || S.vapid;
+      if (!key) {
         pushMsg("The display has not shared its notification key yet. It needs the new firmware.");
         return;
       }
@@ -858,7 +860,7 @@
         return;
       }
       const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64bytes(S.vapid)});
+      const sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64bytes(key)});
       const j = sub.toJSON();
       const ok = client.publish(await pushTopic(j.endpoint), JSON.stringify({e: j.endpoint, p: j.keys.p256dh, a: j.keys.auth}), true);
       pushMsg(ok ? "Phone alerts are on. The display will notify this device when a warning starts or clears."
