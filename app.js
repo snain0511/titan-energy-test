@@ -868,6 +868,12 @@
       pushMsg("Could not turn alerts on: " + (e && e.message ? e.message : e));
     }
   };
+  $("m-demo").onclick = () => {
+    const ok = client && client.up && client.publish("titan/" + curId + "/push/demo", "run", false);
+    $("demo-msg").textContent = ok
+      ? "Sent. Low PF now, high voltage in 20 s, unbalance in 40 s, all cleared after 90 s. Watch the display and this page."
+      : "Not connected to the display yet. Try again in a moment.";
+  };
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("sw.js").then(refreshPush, () => {});
   }
