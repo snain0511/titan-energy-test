@@ -812,7 +812,7 @@
   }
 
   // ---------- phone notifications ----------
-  const TEST_VAPID = "BAGWccfW0AKEpbvVEeqdW9VAuG-FngweK1aDfkqiSYTwycj6vwmt1M9Dm0YVKbJ18meWqb6c57HziE0lz-g73F4";  // set only in the test copy: a laptop key that stands in for the display
+  const TEST_VAPID = "";  // set only in the test copy: a laptop key that stands in for the display
   const pushMsg = (t) => { $("push-msg").textContent = t; };
   const b64bytes = (s) => {
     const b = atob((s + "===".slice((s.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
@@ -843,14 +843,18 @@
         pushMsg("Not connected to the display yet. Try again in a moment.");
         return;
       }
+      const key = TEST_VAPID || S.vapid;
       const old = await currentSub();
-      if (old) {  // turning off
+      const oldKey = old && old.options && old.options.applicationServerKey;
+      const sameKey = oldKey && key && b64bytes(key).join() === new Uint8Array(oldKey).join();
+      if (old) {  // turning off, or signed up with a key the display no longer uses: start again with the right one
         client.publish(await pushTopic(old.endpoint), "", true);
         await old.unsubscribe();
-        pushMsg("Phone alerts are off on this device.");
-        return refreshPush();
+        if (sameKey) {
+          pushMsg("Phone alerts are off on this device.");
+          return refreshPush();
+        }
       }
-      const key = TEST_VAPID || S.vapid;
       if (!key) {
         pushMsg("The display has not shared its notification key yet. It needs the new firmware.");
         return;
