@@ -7,7 +7,7 @@
 <title>Titan flow animation options</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600&display=swap" rel="stylesheet">
 <style>
-  :root { --bg: #EEF3FA; --card: #FFFFFF; --ink: #0B1B33; --muted: #51617A; --amber: #F59E0B; --amber-d: #B45309; --line: #E3EBF7; }
+  :root { --bg: #EEF3FA; --card: #FFFFFF; --ink: #0B1B33; --muted: #51617A; --amber: #F59E0B; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, system-ui, sans-serif;
          padding: 20px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); }
@@ -22,20 +22,16 @@
   .card { background: var(--card); border-radius: 24px; padding: 16px 18px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .card h2 { margin: 0; font-size: 15px; }
   .card .what { font-size: 13px; color: var(--muted); }
-  svg { width: 100%; height: auto; display: block; margin-top: 4px; }
+  svg { width: 100%; height: auto; display: block; margin-top: 4px; overflow: visible; }
   svg text { fill: var(--muted); font: 12.5px Inter, sans-serif; }
-  .ripple { transform-box: fill-box; transform-origin: center; opacity: 0; }
-  .ripple.on { animation: ripple 1.6s ease-out infinite; }
-  .ripple.on.r2 { animation-delay: .8s; }
-  @keyframes ripple { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(1.6); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .ripple.on { animation: none; } }
+  .fx { transform-box: fill-box; transform-origin: center; }
 </style>
 </head>
 <body>
 <main>
   <header style="display:flex;flex-direction:column;gap:6px">
-    <h1>Flow animation options</h1>
-    <p>Four versions of the power-flow card, all moving. Drag the slider to change how much solar is coming in; at 0 kW nothing moves. Pick the one you like, or all three together.</p>
+    <h1>Arrival animations</h1>
+    <p>Each version reacts at the moment a dot reaches the building. The dots' speed follows the power in all four. Drag the slider to see them at low and high power; at 0 kW everything stops.</p>
   </header>
 
   <div class="ctl">
@@ -45,7 +41,6 @@
   </div>
 
   <div class="grid" id="grid"></div>
-  <p>The scale is 50 kW, the same as the display's gauge. Phones set to reduce motion would get only the glowing windows.</p>
 </main>
 
 <template id="tpl">
@@ -53,6 +48,13 @@
     <h2></h2>
     <div class="what"></div>
     <svg viewBox="0 10 350 170" role="img">
+      <defs>
+        <clipPath class="clip"><circle cx="300" cy="132" r="35"/></clipPath>
+        <radialGradient class="glowg" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#F59E0B" stop-opacity=".45"/>
+          <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
       <path d="M86 48 C176 48 174 132 264 132" fill="none" stroke="#E3EBF7" stroke-width="12" stroke-linecap="round"/>
       <path class="fl" d="M86 48 C176 48 174 132 264 132" fill="none" stroke="#F59E0B" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 13"/>
       <circle cx="50" cy="48" r="36" fill="#FEF0D7"/>
@@ -61,13 +63,19 @@
       <rect x="148" y="70" width="54" height="40" rx="14" fill="#FFFFFF" stroke="#C9D7EE" stroke-width="1.5"/>
       <rect x="161" y="79" width="28" height="12" rx="3" fill="none" stroke="#0B1B33" stroke-width="1.6"/>
       <path d="M163 100 H187" stroke="#0B1B33" stroke-width="1.6" stroke-linecap="round"/>
-      <circle class="ripple" cx="300" cy="132" r="36" fill="none" stroke="#F59E0B" stroke-width="3"/>
-      <circle class="ripple r2" cx="300" cy="132" r="36" fill="none" stroke="#F59E0B" stroke-width="3"/>
-      <circle cx="300" cy="132" r="36" fill="#EEF3FA"/>
-      <path d="M287 150 V116 H313 V150 M281 150 H319 M297 150 V141 H303 V150" stroke="#0B1B33" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <circle class="halo fx" cx="300" cy="132" r="56" opacity="0"/>
+      <circle class="bld fx" cx="300" cy="132" r="36" fill="#EEF3FA"/>
+      <g class="level"></g>
+      <path d="M287 150 V114 H313 V150 M281 150 H319 M297 150 V143 H303 V150" stroke="#0B1B33" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
       <g class="win" fill="#0B1B33">
-        <rect x="292" y="121" width="5" height="4" rx="1"/><rect x="303" y="121" width="5" height="4" rx="1"/>
-        <rect x="292" y="129" width="5" height="4" rx="1"/><rect x="303" y="129" width="5" height="4" rx="1"/>
+        <rect x="291.5" y="118" width="5" height="4" rx="1"/><rect x="303.5" y="118" width="5" height="4" rx="1"/>
+        <rect x="291.5" y="126" width="5" height="4" rx="1"/><rect x="303.5" y="126" width="5" height="4" rx="1"/>
+        <rect x="291.5" y="134" width="5" height="4" rx="1"/><rect x="303.5" y="134" width="5" height="4" rx="1"/>
+      </g>
+      <g class="spark" opacity="0" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round">
+        <circle cx="264" cy="132" r="5" fill="#F59E0B" stroke="none"/>
+        <path d="M258 132 H251 M260 126 L255 121 M260 138 L255 143"/>
       </g>
       <text x="50" y="102" text-anchor="middle">Solar</text>
       <text x="175" y="128" text-anchor="middle">Meter</text>
@@ -78,22 +86,37 @@
 
 <script>
   "use strict";
-  const MAX = 50;
+  const MAX = 50, GAP = 16;  // dash pattern 3 + 13: a dot reaches the building every 16 px of travel
   const OPTIONS = [
-    {name: "1. Ripple at the building", what: "A soft ring spreads out from the building as the power arrives.", ripple: true},
-    {name: "2. Windows light up", what: "The windows glow amber, brighter with more power.", windows: true},
-    {name: "3. Speed follows power", what: "The dots move faster at high power, slower at low power.", speed: true},
-    {name: "All three together", what: "Ripple, glowing windows and power-linked speed.", ripple: true, windows: true, speed: true},
+    {name: "A. Building glows on arrival", what: "Each dot that arrives makes the building flash warm and swell slightly, then settle.", fx: "glow"},
+    {name: "B. Spark where the line meets it", what: "A small burst at the point where the power enters the building.", fx: "spark"},
+    {name: "C. Rooms light up one by one", what: "Each arriving dot switches on the next window, which then fades: the building twinkles faster with more power.", fx: "rooms"},
+    {name: "D. Energy fills the building", what: "A warm level rises inside the building with the power; each arrival sends a ripple across its surface.", fx: "fill"},
   ];
   const grid = document.getElementById("grid"), tpl = document.getElementById("tpl");
+  let uid = 0;
   const cards = OPTIONS.map((o) => {
     const n = tpl.content.firstElementChild.cloneNode(true);
     n.querySelector("h2").textContent = o.name;
     n.querySelector(".what").textContent = o.what;
-    n.querySelector("svg").setAttribute("aria-label", o.name);
-    if (!o.ripple) n.querySelectorAll(".ripple").forEach((r) => r.remove());
+    const svgEl = n.querySelector("svg");
+    svgEl.setAttribute("aria-label", o.name);
+    // unique ids per card
+    const id = "c" + uid++;
+    n.querySelector(".clip").id = id + "clip";
+    n.querySelector(".glowg").id = id + "glow";
+    n.querySelector(".halo").setAttribute("fill", `url(#${id}glow)`);
+    const c = {o, fl: n.querySelector(".fl"), bld: n.querySelector(".bld"), halo: n.querySelector(".halo"),
+               spark: n.querySelector(".spark"), wins: [...n.querySelectorAll(".win rect")], off: 0, hits: 0, lastFx: 0, next: 0};
+    if (o.fx === "fill") {
+      const g = n.querySelector(".level");
+      g.setAttribute("clip-path", `url(#${id}clip)`);
+      g.innerHTML = '<path class="wave" fill="#F59E0B" fill-opacity=".28"/>';
+      c.wave = g.querySelector(".wave");
+      c.level = 0; c.bump = 0; c.phase = 0;
+    }
     grid.appendChild(n);
-    return {o, fl: n.querySelector(".fl"), ripples: n.querySelectorAll(".ripple"), wins: n.querySelectorAll(".win rect"), off: 0};
+    return c;
   });
 
   const slider = document.getElementById("kw"), out = document.getElementById("kwv");
@@ -101,39 +124,69 @@
   function apply() {
     kw = +slider.value;
     out.textContent = kw.toFixed(1) + " kW";
-    const f = Math.min(kw / MAX, 1), on = kw > 0.05;
-    for (const c of cards) {
-      c.ripples.forEach((r) => r.classList.toggle("on", c.o.ripple && on));
-      c.wins.forEach((w) => {
-        if (c.o.windows && on) {
-          w.setAttribute("fill", "#F59E0B");
-          w.setAttribute("opacity", (0.25 + 0.75 * f).toFixed(2));
-        } else {
-          w.setAttribute("fill", "#0B1B33");
-          w.setAttribute("opacity", "1");
-        }
-      });
-      c.fl.setAttribute("stroke", on ? "#F59E0B" : "#C9D7EE");
-    }
+    const on = kw > 0.05;
+    for (const c of cards) c.fl.setAttribute("stroke", on ? "#F59E0B" : "#C9D7EE");
   }
   slider.addEventListener("input", apply);
   apply();
 
-  // Dots move by script, so a change of speed never makes them jump.
+  // What happens when a dot arrives
+  function arrive(c, now) {
+    const f = Math.min(kw / MAX, 1);
+    if (c.o.fx === "glow") {
+      if (now - c.lastFx < 260) return;  // at high power, not every dot: keep it calm
+      c.lastFx = now;
+      c.bld.animate([{fill: "#FDE3B0", transform: "scale(1.06)"}, {fill: "#EEF3FA", transform: "scale(1)"}],
+                    {duration: 520, easing: "ease-out"});
+      c.halo.animate([{opacity: 0.35 + 0.5 * f}, {opacity: 0}], {duration: 700, easing: "ease-out"});
+    } else if (c.o.fx === "spark") {
+      if (now - c.lastFx < 200) return;
+      c.lastFx = now;
+      c.spark.animate([{opacity: 1, transform: "translateX(2px) scale(.7)"}, {opacity: 0, transform: "translateX(-3px) scale(1.25)"}],
+                      {duration: 380, easing: "ease-out"});
+    } else if (c.o.fx === "rooms") {
+      const w = c.wins[c.next];
+      c.next = (c.next + 1) % c.wins.length;
+      w.animate([{fill: "#F59E0B"}, {fill: "#F59E0B", offset: 0.35}, {fill: "#0B1B33"}], {duration: 1400, easing: "ease-in"});
+    } else if (c.o.fx === "fill") {
+      c.bump = Math.min(c.bump + 2.2, 4);
+    }
+  }
+
+  // Dots move by script, so a change of speed never makes them jump; arrivals are counted from the distance moved.
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let last = performance.now();
   function tick(now) {
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
-    const f = Math.min(kw / MAX, 1);
+    const f = Math.min(kw / MAX, 1), on = kw > 0.05;
     for (const c of cards) {
-      if (kw <= 0.05 || still) continue;
-      const pxs = c.o.speed ? 8 + 90 * f : 29;  // 29 px/s is the speed the app uses today
-      c.off -= pxs * dt;
-      c.fl.setAttribute("stroke-dashoffset", c.off.toFixed(2));
+      if (on && !still) {
+        c.off -= (8 + 90 * f) * dt;
+        c.fl.setAttribute("stroke-dashoffset", c.off.toFixed(2));
+        const hits = Math.floor(-c.off / GAP);
+        if (hits > c.hits) {
+          c.hits = hits;
+          arrive(c, now);
+        }
+      }
+      if (c.wave) {  // level follows power, the surface ripples after each arrival
+        const target = on ? 150 - 34 * (0.12 + 0.88 * f) : 168;
+        c.level += (target - c.level) * Math.min(dt * 3, 1);
+        c.bump *= Math.pow(0.08, dt);
+        c.phase += dt * (1.5 + 4 * f);
+        let d = `M262 ${180}`;
+        for (let x = 262; x <= 338; x += 4) {
+          const y = c.level + Math.sin(x / 7 + c.phase) * (0.8 + c.bump) ;
+          d += ` L${x} ${y.toFixed(2)}`;
+        }
+        d += " L338 180 Z";
+        c.wave.setAttribute("d", d);
+      }
     }
     requestAnimationFrame(tick);
   }
+  for (const c of cards) if (c.wave) c.level = 168;
   requestAnimationFrame(tick);
 </script>
 </body>
